@@ -3,6 +3,7 @@ import argparse
 from google import genai
 from dotenv import load_dotenv
 from google.genai import types
+from prompts import system_prompt
 
 load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
@@ -15,7 +16,9 @@ args = parser.parse_args()
 messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
 client = genai.Client(api_key=api_key)
 response = client.models.generate_content(
-    model='gemini-2.5-flash', contents=messages
+    model='gemini-2.5-flash', 
+    contents=messages,
+    config=types.GenerateContentConfig(system_instruction=system_prompt, temperature=0),
 )
 if not response.usage_metadata:
     raise RuntimeError("Usage Metadata not found")
